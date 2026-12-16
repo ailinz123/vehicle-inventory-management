@@ -1,6 +1,10 @@
 # Vehicle Inventory & Reservation Management System
 
-An independent, AI-assisted portfolio project inspired by my experience in automotive retail and regional business analysis. It integrates inventory sharing, vehicle reservation, automated allocation, customer ordering and regional analytics.
+An independent, AI-assisted portfolio project inspired by my experience in automotive retail and regional business analysis.
+
+**[Live Interactive Demo](https://vehicle-inventory-management-iwgd.onrender.com/)**
+
+No registration required. Explore the system using an isolated, temporary demo workspace.
 
 **120 demo vehicles · 5 cities · 14 database tables · 319 automated tests passed**
 
