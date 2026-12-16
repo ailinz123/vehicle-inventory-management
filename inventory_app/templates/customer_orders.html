@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">CUSTOMER PORTAL</p><h1>My Orders</h1><p>Orders placed with your current customer account.</p></div>
+{% if orders %}<div class="surface table-responsive overflow-y-hidden" tabindex="0" aria-label="Your orders"><table class="table inventory-table"><caption class="visually-hidden">Your order numbers, vehicles, dates and confirmed prices</caption><thead><tr><th scope="col">Order number</th><th scope="col">Vehicle / configuration</th><th scope="col">Ordered (UTC)</th><th scope="col">Confirmed price</th><th scope="col">Status</th></tr></thead><tbody>{% for order in orders %}<tr><td><a href="{{ url_for('web.customer_order_detail', order_number=order.order_number) }}">{{ order.order_number }}</a></td><td>{{ order.vehicle.variant.model.model_name }} {{ order.vehicle.variant.model.model_year }}<small>{{ order.vehicle.variant.variant_name }} &middot; {{ order.vehicle.exterior_color }} / {{ order.vehicle.interior_color }}</small><span class="vin">{{ order.vehicle_vin }}</span></td><td>{{ order.ordered_at.isoformat(sep=' ') }}</td><td class="money">{{ order.price_snapshot_minor|money }}</td><td>{{ order.status }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<section class="surface empty-state"><h2>No orders yet</h2><p>Use a valid code from your sales contact to review a vehicle and submit an order.</p></section>{% endif %}
+<p class="mt-4"><a class="btn btn-outline-primary" href="{{ url_for('web.customer') }}">Enter an order code</a></p>
+{% endblock %}

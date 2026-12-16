@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% from 'regional_table.html' import record_table %}
+{% block title %}Regional History & Export{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">REGIONAL BA</p><h1>History &amp; Export</h1><p>Retained business records and current regional inventory. Exports contain all matching records, without order codes.</p></div>
+<nav class="d-flex flex-wrap gap-3 mb-4" aria-label="Record types">{% for key in kinds %}<a href="{{ url_for('web.regional_history', kind=key, vin=request.args.get('vin','')) }}" {% if key == kind %}aria-current="page"{% endif %}>{{ key|title }}</a>{% endfor %}</nav>
+<form method="get" class="surface filter-panel mb-4"><div class="filter-grid">
+<div><label for="vin" class="form-label">VIN contains</label><input class="form-control" id="vin" name="vin" maxlength="17" value="{{ request.args.get('vin','') }}"></div>
+<div><label for="organization_id" class="form-label">Organization (including descendants)</label><select class="form-select" id="organization_id" name="organization_id"><option value="">All organizations</option>{% for org in result.organizations %}<option value="{{ org.id }}" {% if request.args.get('organization_id') == org.id|string %}selected{% endif %}>{{ org.name }}</option>{% endfor %}</select></div>
+<div><label for="status" class="form-label">{{ 'Outcome' if kind == 'audit' else 'Status' }}</label><select class="form-select" id="status" name="status"><option value="">All</option>{% for status in result.statuses %}<option {% if request.args.get('status') == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></div>
+{% for field in ['from','to'] %}<div><label for="{{ field }}" class="form-label">{{ field|title }} (UTC, inclusive)</label><input class="form-control" type="datetime-local" step="0.000001" id="{{ field }}" name="{{ field }}" value="{{ request.args.get(field,'') }}"></div>{% endfor %}
+</div><p class="small-note">Time filter: {{ result.time_field|replace('_',' ') }}. Organization: {{ organization_note }}. Full queue positions are calculated before filters.</p>
+<div class="filter-actions mt-3"><button class="btn btn-primary">Apply filters</button> <a class="btn btn-outline-secondary" href="{{ url_for('web.regional_history', kind=kind) }}">Clear</a></div></form>
+<div class="d-flex justify-content-between flex-wrap gap-3 mb-3"><p>{{ total }} matching records · Page {{ page }} of {{ pages }}</p><a class="btn btn-outline-primary" href="{{ export_url }}">Export matching CSV</a></div>
+<section class="surface detail-section">{{ record_table(result, kind|title) }}</section>
+<nav class="d-flex gap-4 mt-4" aria-label="History pages">{% if previous_url %}<a href="{{ previous_url }}">Previous page</a>{% endif %}{% if next_url %}<a href="{{ next_url }}">Next page</a>{% endif %}</nav>
+{% endblock %}

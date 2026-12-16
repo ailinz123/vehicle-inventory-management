@@ -1,0 +1,6 @@
+{% macro record_table(result, caption) %}
+{% if result.rows %}<p class="small muted">Scroll horizontally to view all columns. Keyboard: focus the table, then use the arrow keys.</p><div class="table-responsive" tabindex="0" role="region" aria-label="{{ caption }} (scroll horizontally)">
+<table class="table table-striped regional-table"><caption>{{ caption }}. Times are UTC; monetary columns are CNY.</caption><thead><tr>{% for key in result.headers %}<th scope="col">{{ key|replace('_', ' ')|title }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in result.rows %}<tr>{% for key in result.headers %}<td>{% if key == 'vin' or key == 'vehicle_vin' %}<a href="{{ url_for('web.vehicle_detail', vin=row[key]) }}">{{ row[key] }}</a>{% else %}{{ row[key] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">No matching records.</p>{% endif %}
+{% endmacro %}

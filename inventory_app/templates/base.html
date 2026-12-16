@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Vehicle Inventory{% endblock %} · Regional Inventory</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="app-header">
+    <div class="page-width header-content">
+      <a class="brand" href="{{ url_for('web.home') }}"><span class="brand-symbol" aria-hidden="true">VI</span><span>Regional Inventory<small>Vehicle operations</small></span></a>
+      <nav aria-label="Main navigation" class="main-nav">
+        {% if g.account and g.account_kind == 'internal' and g.account.role == 'Regional BA' %}<a href="{{ url_for('web.regional_overview') }}" {% if request.endpoint == 'web.regional_overview' %}aria-current="page"{% endif %}>Regional Overview</a><a href="{{ url_for('web.regional_monitor') }}" {% if request.endpoint == 'web.regional_monitor' %}aria-current="page"{% endif %}>Monitor</a><a href="{{ url_for('web.regional_history', kind='reservations') }}" {% if request.endpoint == 'web.regional_history' %}aria-current="page"{% endif %}>History &amp; Export</a>{% endif %}
+        {% if g.account and g.account_kind == 'internal' %}<a href="{{ url_for('web.inventory') }}" {% if request.endpoint in ['web.inventory', 'web.vehicle_detail'] %}aria-current="page"{% endif %}>Inventory</a>{% endif %}
+        {% if g.account and g.account_kind == 'internal' %}<a href="{{ url_for('web.my_reservation') }}" {% if request.endpoint == 'web.my_reservation' %}aria-current="page"{% endif %}>My Reservation</a>{% endif %}
+        {% if g.account and g.account_kind == 'internal' %}<a href="{{ url_for('web.my_waitlist') }}" {% if request.endpoint == 'web.my_waitlist' %}aria-current="page"{% endif %}>My Waitlist</a>{% endif %}
+        {% if g.account and g.account_kind == 'internal' and g.account.role == 'Sales Consultant' %}<a href="{{ url_for('web.sales_orders') }}" {% if request.endpoint == 'web.sales_orders' %}aria-current="page"{% endif %}>My Sales Orders</a>{% endif %}
+        {% if g.account and g.account_kind == 'customer' %}<a href="{{ url_for('web.customer') }}" {% if request.endpoint in ['web.customer', 'web.customer_preview', 'web.customer_submit_order'] %}aria-current="page"{% endif %}>Customer portal</a><a href="{{ url_for('web.customer_orders') }}" {% if request.endpoint in ['web.customer_orders', 'web.customer_order_detail'] %}aria-current="page"{% endif %}>My Orders</a>{% endif %}
+        {% if g.account and config.DEMO_MODE %}<a href="{{ url_for('web.demo_clock') }}" {% if request.endpoint in ['web.demo_clock', 'web.demo_reset'] %}aria-current="page"{% endif %}>Demo Clock</a>{% endif %}
+        <a class="account-switch" href="{{ url_for('web.accounts') }}" {% if request.endpoint == 'web.accounts' %}aria-current="page"{% endif %}>{{ 'Switch account' if g.account else 'Simulated accounts' }}</a>
+      </nav>
+      {% if g.account %}<div class="identity"><span>{{ g.account.display_name }}<small>{{ g.account.role if g.account_kind == 'internal' else 'Customer' }}</small></span></div>{% endif %}
+    </div>
+  </header>
+  <div class="environment-strip"><div class="page-width"><span>{{ 'LOCAL DEMO' if config.DEMO_MODE else 'SIMULATED BUSINESS MODE' }}</span> {{ 'Demo time' if config.DEMO_MODE else 'System time' }}: {{ g.now.strftime('%d %b %Y, %H:%M:%S UTC') }} <span class="strip-note">Final UX Polish - Increment 07</span></div></div>
+  <main id="main" class="page-width main-content" tabindex="-1">{% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ category }}" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
+  <footer class="page-width app-footer">Simulated data only <span>One region · Shared inventory across cities</span></footer>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

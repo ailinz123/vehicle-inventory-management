@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}My Sales Orders{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">SALES RECORDS</p><h1>My Sales Orders</h1><p>Completed orders attributed to your sales account. Prices and sales organizations reflect the order at submission.</p></div>
+{% if orders %}
+<div class="surface table-responsive overflow-y-hidden" tabindex="0" aria-label="Your sales orders">
+  <table class="table inventory-table">
+    <caption class="visually-hidden">Your attributed orders, vehicle configurations, submission dates, confirmed prices and sales organizations</caption>
+    <thead><tr><th scope="col">Order number</th><th scope="col">Vehicle / configuration</th><th scope="col">Ordered (UTC)</th><th scope="col">Confirmed price</th><th scope="col">Sales organization</th></tr></thead>
+    <tbody>{% for order, organization_name in orders %}<tr>
+      <td>{{ order.order_number }}</td>
+      <td>{{ order.vehicle.variant.model.model_name }} {{ order.vehicle.variant.model.model_year }}<small>{{ order.vehicle.variant.variant_name }} &middot; {{ order.vehicle.exterior_color }} / {{ order.vehicle.interior_color }}</small><span class="vin">{{ order.vehicle_vin }}</span></td>
+      <td>{{ order.ordered_at.isoformat(sep=' ') }}</td>
+      <td class="money">{{ order.price_snapshot_minor|money }}</td>
+      <td>{{ organization_name }}</td>
+    </tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% else %}<section class="surface empty-state"><h2>No sales orders yet</h2><p>Orders completed from your reservations will appear here.</p></section>{% endif %}
+{% endblock %}

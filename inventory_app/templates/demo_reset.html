@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Reset demo scenario{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">GLOBAL DEMO TOOL</p><h1>Reset demo scenario</h1><p>Replace the current scenario and restore 08 Dec 2026, 12:00:00 UTC. All users will need to select an account again.</p></div>
+<section class="surface detail-section"><form method="post" action="{{ url_for('web.demo_reset') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="generation" value="{{ state.generation }}">
+<fieldset class="mb-3"><legend class="h5">Dataset</legend><div class="form-check"><input class="form-check-input" type="radio" name="dataset" id="dataset-general" value="general" checked required><label class="form-check-label" for="dataset-general">General Demo Dataset (120 vehicles)</label></div><details class="more-filters"><summary>Advanced options</summary><div class="form-check mt-3"><input class="form-check-input" type="radio" name="dataset" id="dataset-controlled" value="controlled" required><label class="form-check-label" for="dataset-controlled">Controlled Test Dataset (8 vehicles)</label></div></details></fieldset>
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="backup_requested" id="backup-requested" value="yes"><label class="form-check-label" for="backup-requested">Create a verified database backup before resetting (optional)</label></div>
+<p class="small muted">This replaces all current accounts, inventory and transaction history. Without a backup, this reset provides no recovery copy. If reset fails, the current scenario is retained.</p>
+<label class="form-label" for="confirmation">Type RESET to confirm</label><input class="form-control mb-3" id="confirmation" name="confirmation" autocomplete="off" pattern="RESET" required><div class="d-flex flex-wrap gap-2"><button class="btn btn-danger">Reset data and time</button><a class="btn btn-outline-primary" href="{{ url_for('web.demo_clock') }}">Cancel</a></div></form></section>
+{% endblock %}

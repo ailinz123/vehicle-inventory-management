@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}My Waitlist{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">YOUR WAITLIST ENTRIES</p><h1>My Waitlist</h1><p>Positions follow join time, with a stable order for ties. Waiting entries have no independent expiry.</p></div>
+<section aria-labelledby="waiting-title"><h2 id="waiting-title">Currently waiting</h2>
+<div class="surface table-responsive mb-4" tabindex="0" aria-label="Current waitlist entries"><table class="table inventory-table"><caption class="visually-hidden">Your active waitlist entries and current positions</caption><thead><tr><th scope="col">VIN</th><th scope="col">Position</th><th scope="col">Joined (UTC)</th><th scope="col">Action</th></tr></thead><tbody>
+{% for entry, position in rows if entry.status == 'Waiting' %}<tr><td>{{ entry.vehicle_vin }}</td><td>{{ position }}</td><td>{{ entry.queued_at.isoformat(sep=' ') }}</td><td><form method="post" action="{{ url_for('web.withdraw_entry', entry_id=entry.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-primary" aria-label="Withdraw from {{ entry.vehicle_vin }}">Withdraw</button></form></td></tr>
+{% else %}<tr><td colspan="4">You are not waiting for any vehicles. <a href="{{ url_for('web.inventory') }}">Browse inventory</a></td></tr>{% endfor %}
+</tbody></table></div></section>
+<section aria-labelledby="history-title"><h2 id="history-title">Waitlist history</h2><p class="muted">Promotion creates a new 30-minute reservation. Find its code in <a href="{{ url_for('web.my_reservation') }}">My Reservation</a>.</p>
+<div class="surface table-responsive" tabindex="0" aria-label="Waitlist history"><table class="table inventory-table"><caption class="visually-hidden">Ended waitlist entries, outcomes and reasons</caption><thead><tr><th scope="col">VIN</th><th scope="col">Outcome</th><th scope="col">Ended (UTC)</th><th scope="col">Reason</th></tr></thead><tbody>
+{% for entry, position in rows if entry.status != 'Waiting' %}<tr><td>{{ entry.vehicle_vin }}</td><td>{{ entry.status }}</td><td>{{ entry.ended_at.isoformat(sep=' ') }}</td><td>{{ entry.end_reason }}</td></tr>{% else %}<tr><td colspan="4">No ended waitlist entries yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

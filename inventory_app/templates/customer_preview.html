@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Review your vehicle{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">CUSTOMER PORTAL</p><h1>Review your vehicle</h1><p>{{ vehicle.variant.model.model_name }} · {{ vehicle.variant.model.model_year }} · {{ vehicle.variant.variant_name }}</p></div>
+<div class="detail-grid">
+  <section class="surface detail-section" aria-labelledby="configuration-title"><h2 id="configuration-title">Vehicle configuration</h2>
+    <dl class="spec-grid">
+      <div><dt>VIN</dt><dd>{{ vehicle.vin }}</dd></div><div><dt>Model</dt><dd>{{ vehicle.variant.model.model_name }}</dd></div>
+      <div><dt>Model year</dt><dd>{{ vehicle.variant.model.model_year }}</dd></div><div><dt>Variant</dt><dd>{{ vehicle.variant.variant_name }}</dd></div>
+      <div><dt>Drive type</dt><dd>{{ vehicle.variant.drive_type }}</dd></div><div><dt>Battery capacity</dt><dd>{{ '%g'|format(vehicle.variant.battery_capacity_wh / 1000) }} kWh</dd></div>
+      <div><dt>Exterior color</dt><dd>{{ vehicle.exterior_color }}</dd></div><div><dt>Interior color</dt><dd>{{ vehicle.interior_color }}</dd></div>
+      <div><dt>Vehicle purpose</dt><dd>{{ vehicle.purpose }}</dd></div>
+    </dl>
+  </section>
+  <section class="surface price-section" aria-labelledby="price-title"><p class="eyebrow" id="price-title">FINAL SELLING PRICE</p><div class="price-value">{{ vehicle.final_sale_price_minor|money }}</div><p>Includes all fitted options.</p><p class="small-note">This is a simulated order. No payment is collected.</p></section>
+  <section class="surface detail-section" aria-labelledby="options-title"><h2 id="options-title">Fitted equipment</h2>
+    {% if vehicle.options %}<table class="table option-table"><caption class="visually-hidden">Fitted equipment and actual option prices</caption><thead><tr><th scope="col">Option</th><th scope="col" class="text-end">Actual price</th></tr></thead><tbody>{% for item in vehicle.options %}<tr><td>{{ item.option.name }}</td><td class="money text-end">{{ item.actual_price_minor|money }}</td></tr>{% endfor %}</tbody><tfoot><tr><th scope="row">Included option total</th><td class="money text-end">{{ option_total|money }}</td></tr></tfoot></table>{% else %}<p>No additional equipment options are fitted.</p><p>Included option total: {{ option_total|money }}</p>{% endif %}
+  </section>
+  <section class="surface detail-section" aria-labelledby="submit-title"><h2 id="submit-title">Submit your order</h2><p>Ordering as <strong>{{ g.account.display_name }}</strong>.</p><p>Reservation expires at <time datetime="{{ reservation.expires_at.isoformat() }}Z">{{ reservation.expires_at.isoformat(sep=' ') }} UTC</time>.</p><p class="small-note">Submit before the reservation expires. Availability is checked at submission; orders cannot be cancelled.</p>
+    <form method="post" action="{{ url_for('web.customer_submit_order') }}" class="mt-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="generation" value="{{ g.generation }}"><input type="hidden" name="order_code" value="{{ order_code }}">
+      <button class="btn btn-primary">Submit order</button> <a class="btn btn-outline-primary" href="{{ url_for('web.customer') }}">Use another code</a>
+    </form>
+  </section>
+</div>
+{% endblock %}

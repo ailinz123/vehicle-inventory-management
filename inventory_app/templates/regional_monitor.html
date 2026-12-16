@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% from 'regional_table.html' import record_table %}
+{% block title %}Transaction Monitor{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">REGIONAL BA</p><h1>Transaction Monitor</h1><p>Current reservations and complete waiting queues, settled at the shared backend time.</p></div>
+<form method="get" class="surface detail-section mb-4"><label for="vin" class="form-label">VIN contains</label><input id="vin" name="vin" maxlength="17" value="{{ request.args.get('vin','') }}" class="form-control"><button class="btn btn-primary mt-3">Apply VIN filter</button> <a class="btn btn-outline-secondary mt-3" href="{{ url_for('web.regional_monitor') }}">Clear</a></form>
+<p>No other user's order code is shown. Monitoring does not grant release or queue-adjustment authority.</p>
+<section class="surface detail-section mb-4"><h2>Active reservations ({{ reservations.rows|length }})</h2>{{ record_table(reservations, 'Active reservations') }}</section>
+<section class="surface detail-section"><h2>Waiting queues ({{ queues.rows|length }})</h2>{{ record_table(queues, 'Queues ordered by VIN, queue time and stable ID') }}</section>
+<p class="mt-4"><a href="{{ url_for('web.regional_history', kind='reservations', vin=request.args.get('vin','')) }}">Reservation history</a> · <a href="{{ url_for('web.regional_history', kind='waitlist', vin=request.args.get('vin','')) }}">Queue history</a> · <a href="{{ url_for('web.regional_history', kind='orders', vin=request.args.get('vin','')) }}">Orders</a> · <a href="{{ url_for('web.regional_history', kind='audit', vin=request.args.get('vin','')) }}">Audit events</a></p>
+{% endblock %}

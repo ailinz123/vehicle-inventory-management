@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">CUSTOMER PORTAL</p><h1>Order confirmed</h1><p>Your vehicle is assigned to this order. Keep the order number for reference.</p></div>
+<section class="surface detail-section" aria-labelledby="order-title"><h2 id="order-title">Order details</h2><dl class="spec-grid">
+  <div><dt>Order number</dt><dd class="order-code">{{ order.order_number }}</dd></div><div><dt>Status</dt><dd>{{ order.status }}</dd></div>
+  <div><dt>Model / year</dt><dd>{{ order.vehicle.variant.model.model_name }} {{ order.vehicle.variant.model.model_year }}</dd></div><div><dt>Variant</dt><dd>{{ order.vehicle.variant.variant_name }}</dd></div><div><dt>Exterior color</dt><dd>{{ order.vehicle.exterior_color }}</dd></div><div><dt>Interior color</dt><dd>{{ order.vehicle.interior_color }}</dd></div><div><dt>Drive / battery</dt><dd>{{ order.vehicle.variant.drive_type }} / {{ '%g'|format(order.vehicle.variant.battery_capacity_wh / 1000) }} kWh</dd></div><div><dt>VIN</dt><dd>{{ order.vehicle_vin }}</dd></div><div><dt>Customer</dt><dd>{{ g.account.display_name }}</dd></div>
+  <div><dt>Confirmed price</dt><dd class="money">{{ order.price_snapshot_minor|money }}</dd></div><div><dt>Ordered (UTC)</dt><dd>{{ order.ordered_at.isoformat(sep=' ') }}</dd></div>
+  <div><dt>Sales contact</dt><dd>{{ salesperson.display_name }}</dd></div><div><dt>Sales organization at order</dt><dd>{{ sales_organization.name }}</dd></div>
+  <div><dt>Vehicle location at order</dt><dd>{{ vehicle_location.name }}</dd></div>
+</dl><p class="small-note">This is a simulated order. Payment and order cancellation are not available.</p></section>
+<p class="mt-4"><a class="btn btn-primary" href="{{ url_for('web.customer_orders') }}">View My Orders</a></p>
+{% endblock %}

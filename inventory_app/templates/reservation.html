@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}My Reservation{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">YOUR VEHICLE RESERVATION</p><h1>My Reservation</h1><p>One active reservation at a time. Releasing a vehicle starts your 24-hour cooldown for that VIN.</p></div>
+{% if active %}
+<section class="surface detail-section mb-4" aria-labelledby="active-title">
+<div class="detail-heading"><h2 id="active-title">{{ active.vehicle.variant.model.model_name }} · {{ active.vehicle.variant.variant_name }}</h2><span class="status status-reserved">Active</span></div>
+<p class="vin">{{ active.vehicle_vin }}</p>
+<dl class="spec-grid"><div><dt>Time remaining</dt><dd><span id="remaining-time" data-seconds="{{ remaining }}" data-running="{{ 'false' if config.DEMO_MODE else 'true' }}">{{ '%02d:%02d'|format(remaining // 60, remaining % 60) }}</span></dd></div><div><dt>Expires at (UTC)</dt><dd>{{ active.expires_at.strftime('%d %b %Y, %H:%M:%S') }}</dd></div><div><dt>Order code</dt><dd><code class="order-code">{{ active.order_code }}</code></dd></div><div><dt>Sharing scope</dt><dd>{{ active.vehicle.sharing_scope }}</dd></div></dl>
+{% if config.DEMO_MODE %}<p class="small-note">Demo time advances through Demo Clock. Refresh this page after a time change in another tab.</p>{% endif %}
+<p class="small-note mb-3">Share this code with the customer for use in the Customer portal. It is valid only while this reservation remains active.</p>
+<form method="post" action="{{ url_for('web.release_reservation', reservation_id=active.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-primary">Release reservation</button></form>
+</section>
+{% else %}<section class="surface empty-state mb-4"><h2>No active reservation</h2><p>Browse inventory to reserve an eligible vehicle for 30 minutes.</p><a class="btn btn-primary" href="{{ url_for('web.inventory') }}">Browse inventory</a></section>{% endif %}
+<section aria-labelledby="history-title"><h2 id="history-title">Reservation history</h2><p class="muted">Ended records are retained. Ended order codes are no longer usable.</p><div class="surface table-responsive" tabindex="0" aria-label="Reservation history"><table class="table inventory-table"><caption class="visually-hidden">Your reservation history with start and end times in UTC</caption><thead><tr><th scope="col">VIN</th><th scope="col">Status</th><th scope="col">Started (UTC)</th><th scope="col">Scheduled expiry (UTC)</th><th scope="col">Ended (UTC)</th></tr></thead><tbody>{% for item in records if item.status != 'Active' %}<tr><td>{{ item.vehicle_vin }}</td><td>{{ item.status }}</td><td>{{ item.starts_at.strftime('%d %b %Y %H:%M:%S') }}</td><td>{{ item.expires_at.strftime('%d %b %Y %H:%M:%S') }}</td><td>{{ item.ended_at.strftime('%d %b %Y %H:%M:%S') if item.ended_at else '—' }}</td></tr>{% else %}<tr><td colspan="5">No ended reservations yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
