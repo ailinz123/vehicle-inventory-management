@@ -27,7 +27,7 @@
       {% if g.account %}<div class="identity"><span>{{ g.account.display_name }}<small>{{ g.account.role if g.account_kind == 'internal' else 'Customer' }}</small></span></div>{% endif %}
     </div>
   </header>
-  <div class="environment-strip"><div class="page-width"><span>{{ 'LOCAL DEMO' if config.DEMO_MODE else 'SIMULATED BUSINESS MODE' }}</span> {{ 'Demo time' if config.DEMO_MODE else 'System time' }}: {{ g.now.strftime('%d %b %Y, %H:%M:%S UTC') }} <span class="strip-note">Final UX Polish - Increment 07</span></div></div>
+  <div class="environment-strip"><div class="page-width"><span>{{ 'ONLINE PORTFOLIO DEMO' if config.ONLINE_DEMO else ('LOCAL DEMO' if config.DEMO_MODE else 'SIMULATED BUSINESS MODE') }}</span> {{ 'Demo time' if config.DEMO_MODE else 'System time' }}: {{ g.now.strftime('%d %b %Y, %H:%M:%S UTC') }} <span class="strip-note">{% if config.ONLINE_DEMO %}Shared simulated data · Portfolio only · Changes may disappear on restart · Do not enter real personal data{% else %}Final UX Polish - Increment 07{% endif %}</span></div></div>
   <main id="main" class="page-width main-content" tabindex="-1">{% for category, message in get_flashed_messages(with_categories=true) %}<div class="alert alert-{{ category }}" role="status">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main>
   <footer class="page-width app-footer">Simulated data only <span>One region · Shared inventory across cities</span></footer>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>

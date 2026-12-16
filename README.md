@@ -112,3 +112,7 @@ The demo database is generated from code. Restarting the application preserves e
 - [Change Log](docs/change-log.md)
 - [Core Transaction Review](docs/core-transaction-review.md)
 - [Final Integration Review](docs/final-integration-review.md)
+
+## Online portfolio demo
+
+See [Render deployment](docs/render-demo.md) for the Free Web Service setup, access password, and shared simulated data limits. The online entry point is isolated from the local startup instructions above.
