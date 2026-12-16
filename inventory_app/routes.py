@@ -89,7 +89,7 @@ def settle_for_read():
     g.db.execute(text("BEGIN IMMEDIATE"))
     if g.db.get(DemoState, 1).generation != g.generation:
         abort(409, description="The demo scenario changed. Select an account again.")
-    g.now = clock_now(current_app.extensions["clock"], g.db)
+    g.now = clock_now(g.resources.clock, g.db)
     process_due(g.db, g.now)
     g.settlement_pending = True
 
@@ -226,7 +226,7 @@ def reserve_vehicle(vin):
     verify_csrf()
     user_id = g.account.id
     g.db.rollback()
-    result = reserve(current_app.extensions["db_engine"], current_app.extensions["clock"], user_id, vin,
+    result = reserve(g.resources.engine, g.resources.clock, user_id, vin,
                      expected_generation=g.generation)
     if not result.ok:
         return render_template("error.html", code=result.status, message=result.message), result.status
@@ -254,7 +254,7 @@ def release_reservation(reservation_id):
     verify_csrf()
     user_id = g.account.id
     g.db.rollback()
-    result = release(current_app.extensions["db_engine"], current_app.extensions["clock"], user_id, reservation_id,
+    result = release(g.resources.engine, g.resources.clock, user_id, reservation_id,
                      expected_generation=g.generation)
     if not result.ok:
         return render_template("error.html", code=result.status, message=result.message), result.status
@@ -292,7 +292,7 @@ def customer_submit_order():
     customer_id = g.account.id
     code = request.form.get("order_code", "").strip()
     g.db.rollback()
-    result = submit_order(current_app.extensions["db_engine"], current_app.extensions["clock"],
+    result = submit_order(g.resources.engine, g.resources.clock,
                           customer_id, code, expected_generation=g.generation)
     if not result.ok:
         return render_template("customer.html", error=result.message, entered_code=code), result.status
@@ -343,7 +343,7 @@ def join_vehicle_waitlist(vin):
     verify_csrf()
     user_id = g.account.id
     g.db.rollback()
-    result = join_waitlist(current_app.extensions["db_engine"], current_app.extensions["clock"],
+    result = join_waitlist(g.resources.engine, g.resources.clock,
                            user_id, vin, expected_generation=g.generation)
     if not result.ok:
         return render_template("error.html", code=result.status, message=result.message), result.status
@@ -372,7 +372,7 @@ def withdraw_entry(entry_id):
     verify_csrf()
     user_id = g.account.id
     g.db.rollback()
-    result = withdraw_waitlist(current_app.extensions["db_engine"], current_app.extensions["clock"],
+    result = withdraw_waitlist(g.resources.engine, g.resources.clock,
                                user_id, entry_id, expected_generation=g.generation)
     if not result.ok:
         return render_template("error.html", code=result.status, message=result.message), result.status
@@ -418,7 +418,7 @@ def demo_advance():
     except ValueError as error:
         abort(400, description=str(error))
     g.db.rollback()
-    result = advance_clock(current_app.extensions["db_engine"], current_app.config["DEMO_MODE"],
+    result = advance_clock(g.resources.engine, current_app.config["DEMO_MODE"],
                             g.account_kind, actor_id, generation, target=target, delta=delta)
     if not result.ok:
         return render_template("error.html", code=result.status, message=result.message), result.status
@@ -434,7 +434,7 @@ def demo_reset():
     verify_csrf()
     actor_id = g.account.id
     g.db.rollback()
-    result = reset_scenario(current_app.extensions["db_engine"], current_app.config["DEMO_MODE"],
+    result = reset_scenario(g.resources.engine, current_app.config["DEMO_MODE"],
                             g.account_kind, actor_id, request.form.get("generation"),
                             request.form.get("dataset"), request.form.get("confirmation"),
                             backup_requested=request.form.get("backup_requested") == "yes")

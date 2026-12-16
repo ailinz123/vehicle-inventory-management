@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Interactive Demo{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <p class="eyebrow">PORTFOLIO PROJECT</p>
+  <h1>Explore regional vehicle operations</h1>
+  <p>Follow a vehicle from inventory and reservation through FIFO waitlisting, customer orders and regional reporting. Switch between simulated sales, customer and business analyst accounts to experience the complete workflow.</p>
+</div>
+{% if message %}<div class="alert alert-warning" role="alert">{{ message }}</div>{% endif %}
+<section class="surface detail-section mb-4" aria-labelledby="sandbox-title">
+  <h2 id="sandbox-title">Your own interactive sandbox</h2>
+  <p>No registration or password required. Start with the General Dataset: 120 fictional vehicles, simulated accounts and your own Demo Clock.</p>
+  <p>Your browser session is isolated from other visitors. Switching accounts keeps the same sandbox, and tabs in this browser session share your progress. You can reset your own scenario at any time, subject to the demo's request limits.</p>
+  {% if g.sandbox %}
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{{ url_for('web.accounts') }}">Continue Demo</a>
+    <form method="post" action="{{ url_for('sandbox.end') }}" class="m-0">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="generation" value="{{ g.generation }}">
+      <button class="btn btn-outline-primary" type="submit">End Demo</button>
+    </form>
+  </div>
+  <p class="small-note mt-3">End Demo deletes your sandbox and clears your simulated account selection.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('sandbox.start') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-primary" type="submit">Start Interactive Demo</button>
+  </form>
+  {% endif %}
+</section>
+<section class="surface detail-section" aria-labelledby="temporary-title">
+  <h2 id="temporary-title">A temporary experience</h2>
+  <p>Your session expires after {{ config.SANDBOX_LIMITS.idle_seconds // 60 }} minutes of inactivity or {{ config.SANDBOX_LIMITS.lifetime_seconds // 60 }} minutes in total. Cloud service sleep or restart may erase progress sooner. There is no long-term storage or backup.</p>
+  <p class="mb-0">This application is a personal portfolio demonstration using simulated data only. Do not enter real personal or business information. If all demo spaces are in use, please try again later.</p>
+</section>
+{% endblock %}

@@ -16,9 +16,10 @@ from .seed import DEMO_NOW, initialize_database
 from .database_backup import backup_database
 from .clock import Clock, clock_now
 from .database_mode import DatabaseModeError
+from .resources import DatabaseResources
 
 
-def create_app(test_config=None):
+def create_app(test_config=None, *, resource_provider=None):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("INVENTORY_SECRET_KEY") or secrets.token_hex(32),
@@ -49,10 +50,15 @@ def create_app(test_config=None):
 
     @app.before_request
     def load_context():
-        g.db = factory()
         g.now = DEMO_NOW  # Only used to render an uninitialized-database error.
         g.account = None
         g.account_kind = session.get("account_kind")
+        g.resources = resource_provider() if resource_provider else DatabaseResources(
+            app.extensions["db_engine"], app.extensions["db_session_factory"], app.extensions["clock"])
+        if g.resources is None:
+            g.now = None
+            return  # Public sandbox landing/static requests have no database.
+        g.db = g.resources.sessions()
         state = g.db.get(DemoState, 1)
         if state is None:
             from flask import abort
@@ -62,7 +68,7 @@ def create_app(test_config=None):
             session.clear()
             g.account_kind = None
         session["generation"] = state.generation
-        g.now = clock_now(app.extensions["clock"], g.db)
+        g.now = clock_now(g.resources.clock, g.db)
         model = {"internal": InternalUser, "customer": Customer}.get(g.account_kind)
         identifier = session.get("account_id")
         if model is not None and isinstance(identifier, int):

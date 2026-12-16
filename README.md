@@ -2,7 +2,7 @@
 
 An independent, AI-assisted portfolio project inspired by my experience in automotive retail and regional business analysis. It integrates inventory sharing, vehicle reservation, automated allocation, customer ordering and regional analytics.
 
-**120 demo vehicles · 5 cities · 14 database tables · 263 automated tests passed**
+**120 demo vehicles · 5 cities · 14 database tables · 319 automated tests passed**
 
 ## Business Context
 
@@ -115,4 +115,6 @@ The demo database is generated from code. Restarting the application preserves e
 
 ## Online portfolio demo
 
-See [Render deployment](docs/render-demo.md) for the Free Web Service setup, access password, and shared simulated data limits. The online entry point is isolated from the local startup instructions above.
+The public **Interactive Sandbox** gives each browser session its own temporary General Dataset, Demo Clock and business records. No password or registration is required: start a demo, switch simulated roles, reset your own scenario, or end it. Sessions expire after 15 idle minutes or one hour; cloud sleep/restart may erase them sooner. Five sandboxes are available at a time.
+
+See [Render deployment](docs/render-demo.md) for the public Start Command, resource limits, validation and rollback to the retained password-protected shared demo. Both online entry points are isolated from the local startup instructions above. All data is fictional and intended only for portfolio evaluation.
